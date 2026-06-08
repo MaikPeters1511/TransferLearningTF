@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net8.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Microsoft.ML" Version="6.0.0-preview.26160.2" />
+      <PackageReference Include="Microsoft.ML.ImageAnalytics" Version="6.0.0-preview.26160.2" />
+      <PackageReference Include="Microsoft.ML.TensorFlow" Version="6.0.0-preview.26160.2" />
+      <PackageReference Include="SciSharp.TensorFlow.Redist" Version="2.16.0" />
+    </ItemGroup>
+
+    <!-- Automatically copy Homebrew's native ARM64 libtensorflow on macOS builds -->
+    <Target Name="CopyLibTensorFlowOSXArm64" AfterTargets="Build" Condition="$([System.Runtime.InteropServices.RuntimeInformation]::IsOSPlatform($([System.Runtime.InteropServices.OSPlatform]::OSX)))">
+        <PropertyGroup>
+            <HomebrewLibTensorFlow>/opt/homebrew/lib/libtensorflow.dylib</HomebrewLibTensorFlow>
+            <IntelLibTensorFlow>/usr/local/lib/libtensorflow.dylib</IntelLibTensorFlow>
+            <TargetLibDir>$(OutputPath)runtimes/osx-arm64/native</TargetLibDir>
+        </PropertyGroup>
+        
+        <Copy SourceFiles="$(HomebrewLibTensorFlow)" DestinationFolder="$(TargetLibDir)" OverwriteReadOnlyFiles="true" SkipUnchangedFiles="true" Condition="Exists('$(HomebrewLibTensorFlow)')" />
+        <Copy SourceFiles="$(IntelLibTensorFlow)" DestinationFolder="$(TargetLibDir)" OverwriteReadOnlyFiles="true" SkipUnchangedFiles="true" Condition="Exists('$(IntelLibTensorFlow)')" />
+        <Copy SourceFiles="$(HomebrewLibTensorFlow)" DestinationFolder="$(OutputPath)" OverwriteReadOnlyFiles="true" SkipUnchangedFiles="true" Condition="Exists('$(HomebrewLibTensorFlow)')" />
+        <Copy SourceFiles="$(IntelLibTensorFlow)" DestinationFolder="$(OutputPath)" OverwriteReadOnlyFiles="true" SkipUnchangedFiles="true" Condition="Exists('$(IntelLibTensorFlow)')" />
+    </Target>
+
+</Project>
